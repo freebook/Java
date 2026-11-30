@@ -1249,4 +1249,225 @@ P61:/ $ ip -6 addr
 		</tip>
 		</section>
 	</section>
+	<section id="adb.shell.getevent">
+		<title>getevent</title>
+		<para><command>getevent</command> 用于查看和监听 Android 输入设备的原始事件（触摸、按键、传感器等），是调试输入问题的核心工具。</para>
+		<section>
+			<title>getevent 命令用法</title>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row>
+							<entry>命令</entry>
+							<entry>说明</entry>
+						</row>
+					</thead>
+					<tbody>
+						<row><entry><command>adb shell getevent</command></entry><entry>监听所有输入设备事件（十六进制原始输出）</entry></row>
+						<row><entry><command>adb shell getevent -l</command></entry><entry>以可读标签显示事件（推荐，替代十六进制）</entry></row>
+						<row><entry><command>adb shell getevent -p</command></entry><entry>显示所有输入设备的能力（支持的 EV_TYPE / EV_CODE）</entry></row>
+						<row><entry><command>adb shell getevent -p /dev/input/event3</command></entry><entry>显示指定设备的能力</entry></row>
+						<row><entry><command>adb shell getevent -c 10</command></entry><entry>捕获 10 个事件后自动退出</entry></row>
+						<row><entry><command>adb shell getevent -i</command></entry><entry>显示设备 ID 信息（vendor/product/version）</entry></row>
+						<row><entry><command>adb shell getevent -t</command></entry><entry>在每行前加时间戳</entry></row>
+						<row><entry><command>adb shell getevent -d</command></entry><entry>显示驱动信息</entry></row>
+						<row><entry><command>adb shell getevent -a</command></entry><entry>显示每个事件的设备地址</entry></row>
+						<row><entry><command>adb shell getevent /dev/input/event3</command></entry><entry>仅监听指定设备</entry></row>
+						<row><entry><command>adb shell getevent -l /dev/input/event3</command></entry><entry>以标签格式仅监听触摸屏</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>列出输入设备</title>
+			<para>执行 <command>getevent -l</command> 后，首先列出所有已注册的输入设备：</para>
+			<screen>
+			<![CDATA[
+neo@netkiller Conference % adb -s GTW3023052000920 shell getevent -l
+add device 1: /dev/input/event9
+  name:     "AI小助手 System Control"
+add device 2: /dev/input/event8
+  name:     "AI小助手 Consumer Control"
+add device 3: /dev/input/event7
+  name:     "AI小助手 Keyboard"
+add device 4: /dev/input/event6
+  name:     "AI小助手 Mouse"
+add device 5: /dev/input/event5
+  name:     "sprdphone-sc2730 Headset Keyboard"
+add device 6: /dev/input/event4
+  name:     "sprdphone-sc2730 Headset Jack"
+add device 7: /dev/input/event3
+  name:     "himax-touchscreen"
+add device 8: /dev/input/event2
+  name:     "sc27xx:vibrator"
+add device 9: /dev/input/event0
+  name:     "hall"
+add device 10: /dev/input/event1
+  name:     "gpio-keys"
+			]]>
+			</screen>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>设备路径</entry><entry>典型用途</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>/dev/input/event0</literal></entry><entry>霍尔传感器（翻盖检测）</entry></row>
+						<row><entry><literal>/dev/input/event1</literal></entry><entry>GPIO 按键（电源键、音量键）</entry></row>
+						<row><entry><literal>/dev/input/event2</literal></entry><entry>振动器</entry></row>
+						<row><entry><literal>/dev/input/event3</literal></entry><entry>触摸屏（himax-touchscreen）</entry></row>
+						<row><entry><literal>/dev/input/event4</literal></entry><entry>耳机插孔（Headset Jack）</entry></row>
+						<row><entry><literal>/dev/input/event5</literal></entry><entry>耳机按键（Headset Keyboard）</entry></row>
+						<row><entry><literal>/dev/input/event6-9</literal></entry><entry>AI 小助手外设（鼠标、键盘、Consumer/System Control）</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>事件输出格式解读</title>
+			<para>使用 <command>-l</command> 参数后，事件以可读格式输出：</para>
+			<screen>
+			<![CDATA[
+/dev/input/event7: EV_MSC       MSC_SCAN             00070065
+/dev/input/event7: EV_KEY       KEY_COMPOSE          DOWN
+/dev/input/event7: EV_SYN       SYN_REPORT           00000000
+/dev/input/event7: EV_MSC       MSC_SCAN             00070065
+/dev/input/event7: EV_KEY       KEY_COMPOSE          UP
+/dev/input/event7: EV_SYN       SYN_REPORT           00000000
+			]]>
+			</screen>
+			<para>每行由 4 列组成：</para>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>列</entry><entry>含义</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>/dev/input/event7</literal></entry><entry>事件来源的设备节点</entry></row>
+						<row><entry><literal>EV_KEY</literal></entry><entry>事件类型（type）。常见值见下表</entry></row>
+						<row><entry><literal>KEY_COMPOSE</literal></entry><entry>事件代码（code）。具体含义取决于事件类型</entry></row>
+						<row><entry><literal>DOWN</literal></entry><entry>事件值（value）。DOWN=按下，UP=松开，数值=坐标/压力等</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+			<para>常见事件类型（EV_TYPE）：</para>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>事件类型</entry><entry>含义</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>EV_SYN</literal></entry><entry>同步事件，标志一组事件的结束（SYN_REPORT）。每个输入帧必须以 SYN_REPORT 结尾</entry></row>
+						<row><entry><literal>EV_KEY</literal></entry><entry>按键/按钮事件。触摸按下 BTN_TOUCH DOWN，按键 KEY_xxx DOWN/UP</entry></row>
+						<row><entry><literal>EV_ABS</literal></entry><entry>绝对坐标事件。触摸屏的 X/Y 坐标、压力、多点触控 ID 等</entry></row>
+						<row><entry><literal>EV_REL</literal></entry><entry>相对坐标事件。鼠标移动 REL_X/REL_Y、滚轮 REL_WHEEL</entry></row>
+						<row><entry><literal>EV_MSC</literal></entry><entry>杂项事件。MSC_SCAN=按键扫描码，MSC_TIMESTAMP=时间戳</entry></row>
+						<row><entry><literal>EV_SW</literal></entry><entry>开关事件。耳机插拔 SW_HEADPHONE_INSERT、翻盖 SW_LID</entry></row>
+						<row><entry><literal>EV_LED</literal></entry><entry>LED 指示灯事件</entry></row>
+						<row><entry><literal>EV_FF</literal></entry><entry>力反馈（振动）事件</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>触摸屏事件示例</title>
+			<para>单点触摸的完整事件序列：</para>
+			<screen>
+			<![CDATA[
+# 手指按下
+/dev/input/event3: EV_ABS       ABS_MT_TRACKING_ID   00000000
+/dev/input/event3: EV_ABS       ABS_MT_POSITION_X    000002a8
+/dev/input/event3: EV_ABS       ABS_MT_POSITION_Y    00000410
+/dev/input/event3: EV_ABS       ABS_MT_TOUCH_MAJOR   00000010
+/dev/input/event3: EV_ABS       ABS_MT_PRESSURE      00000032
+/dev/input/event3: EV_KEY       BTN_TOUCH            DOWN
+/dev/input/event3: EV_SYN       SYN_REPORT           00000000
+
+# 手指移动
+/dev/input/event3: EV_ABS       ABS_MT_POSITION_X    000002b0
+/dev/input/event3: EV_ABS       ABS_MT_POSITION_Y    00000420
+/dev/input/event3: EV_SYN       SYN_REPORT           00000000
+
+# 手指抬起
+/dev/input/event3: EV_ABS       ABS_MT_TRACKING_ID   ffffffff
+/dev/input/event3: EV_KEY       BTN_TOUCH            UP
+/dev/input/event3: EV_SYN       SYN_REPORT           00000000
+			]]>
+			</screen>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>字段</entry><entry>含义</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>ABS_MT_TRACKING_ID</literal></entry><entry>多点触控追踪 ID。从 0 开始递增，ffffffff 表示手指离开</entry></row>
+						<row><entry><literal>ABS_MT_POSITION_X</literal></entry><entry>触摸点 X 坐标（十六进制），范围由 getevent -p 查看</entry></row>
+						<row><entry><literal>ABS_MT_POSITION_Y</literal></entry><entry>触摸点 Y 坐标（十六进制）</entry></row>
+						<row><entry><literal>ABS_MT_TOUCH_MAJOR</literal></entry><entry>触摸面积（长轴），值越大表示接触面积越大</entry></row>
+						<row><entry><literal>ABS_MT_PRESSURE</literal></entry><entry>触摸压力值，0x32=50（中等力度）</entry></row>
+						<row><entry><literal>BTN_TOUCH</literal></entry><entry>触摸状态。DOWN=有手指接触，UP=无手指接触</entry></row>
+						<row><entry><literal>SYN_REPORT</literal></entry><entry>同步标记，表示以上事件属于同一帧</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>查看设备能力</title>
+			<para>使用 <command>-p</command> 参数查看设备支持的完整事件能力：</para>
+			<screen>
+			<![CDATA[
+neo@netkiller Conference % adb -s GTW3023052000920 shell getevent -p /dev/input/event3
+add device 1: /dev/input/event3
+  name:     "himax-touchscreen"
+  events:
+    KEY (0001): KEY_TOUCH
+    ABS (0003): ABS_MT_SLOT         : value 0, min 0, max 9, fuzz 0, flat 0, resolution 0
+                ABS_MT_TOUCH_MAJOR  : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+                ABS_MT_PRESSURE     : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_X   : value 0, min 0, max 1080, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_Y   : value 0, min 0, max 2340, fuzz 0, flat 0, resolution 0
+                ABS_MT_TRACKING_ID  : value 0, min 0, max 65535, fuzz 0, flat 0, resolution 0
+  input props:
+    INPUT_PROP_DIRECT
+			]]>
+			</screen>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>字段</entry><entry>含义</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>name</literal></entry><entry>设备名称（内核驱动注册时的标识）</entry></row>
+						<row><entry><literal>events</literal></entry><entry>该设备支持的事件类型及代码列表</entry></row>
+						<row><entry><literal>KEY (0001)</literal></entry><entry>支持按键类事件，括号内是类型编号</entry></row>
+						<row><entry><literal>ABS (0003)</literal></entry><entry>支持绝对坐标类事件</entry></row>
+						<row><entry><literal>value</literal></entry><entry>当前值</entry></row>
+						<row><entry><literal>min / max</literal></entry><entry>取值范围。ABS_MT_POSITION_X max=1080 表示屏幕宽度 1080 像素</entry></row>
+						<row><entry><literal>fuzz</literal></entry><entry>噪声容差，0 表示精确无抖动</entry></row>
+						<row><entry><literal>flat</literal></entry><entry>死区，值在此范围内视为 0</entry></row>
+						<row><entry><literal>resolution</literal></entry><entry>分辨率（单位/毫米），0 表示未报告</entry></row>
+						<row><entry><literal>INPUT_PROP_DIRECT</literal></entry><entry>输入属性。DIRECT=直接输入设备（触摸屏），POINTER=间接指针（鼠标/触摸板）</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>常用调试场景</title>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>场景</entry><entry>命令</entry></row>
+					</thead>
+					<tbody>
+						<row><entry>查看触摸屏是否工作</entry><entry><command>adb shell getevent -l /dev/input/event3</command>，手指滑动看是否有输出</entry></row>
+						<row><entry>确认按键映射</entry><entry><command>adb shell getevent -l /dev/input/event1</command>，按电源/音量键观察 KEY_xxx</entry></row>
+						<row><entry>检查耳机插拔检测</entry><entry><command>adb shell getevent -l /dev/input/event4</command>，插拔耳机看 SW_HEADPHONE_INSERT</entry></row>
+						<row><entry>触摸屏坐标校准</entry><entry><command>adb shell getevent -p /dev/input/event3</command> 查看 X/Y 范围，对比实际分辨率</entry></row>
+						<row><entry>记录 N 次事件用于分析</entry><entry><command>adb shell getevent -l -c 100 > events.log</command></entry></row>
+						<row><entry>带时间戳记录（分析延迟）</entry><entry><command>adb shell getevent -l -t /dev/input/event3</command></entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+	</section>
 </section>
