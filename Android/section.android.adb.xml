@@ -1470,4 +1470,324 @@ add device 1: /dev/input/event3
 			</informaltable>
 		</section>
 	</section>
+	<section id="adb.shell.am">
+		<title>Activity Manager（活动管理器）</title>
+		<para>am 是 Android 系统内置的 Activity Manager（活动管理器）命令行工具，用于启动、停止应用，以及发送 Intent 等。</para>
+		<section>
+			<title>am 命令语法</title>
+			<para>基本语法：<command>am &lt;命令&gt; [选项]</command></para>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>命令</entry><entry>说明</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><command>am start</command></entry><entry>启动 Activity</entry></row>
+						<row><entry><command>am startservice</command></entry><entry>启动 Service（Android 8.0 以下）</entry></row>
+						<row><entry><command>am start-foreground-service</command></entry><entry>启动前台 Service（Android 8.0+）</entry></row>
+						<row><entry><command>am broadcast</command></entry><entry>发送广播</entry></row>
+						<row><entry><command>am force-stop</command></entry><entry>强制停止应用（清除所有进程和任务）</entry></row>
+						<row><entry><command>am kill</command></entry><entry>杀死后台进程（不影响前台）</entry></row>
+						<row><entry><command>am instrument</command></entry><entry>运行 Instrumentation 测试</entry></row>
+						<row><entry><command>am dumpheap</command></entry><entry>导出进程堆内存快照</entry></row>
+						<row><entry><command>am monitor</command></entry><entry>监控 Activity 生命周期（崩溃/ANR）</entry></row>
+						<row><entry><command>am hang</command></entry><entry>模拟系统 ANR（卡死）</entry></row>
+						<row><entry><command>am crash</command></entry><entry>模拟应用崩溃</entry></row>
+						<row><entry><command>am set-debug-app</command></entry><entry>设置待调试应用（下次启动时等待调试器）</entry></row>
+						<row><entry><command>am clear-debug-app</command></entry><entry>清除调试应用设置</entry></row>
+						<row><entry><command>am stack list</command></entry><entry>列出所有 Activity 栈</entry></row>
+						<row><entry><command>am task list</command></entry><entry>列出所有任务</entry></row>
+						<row><entry><command>am display-size</command></entry><entry>查看/修改屏幕分辨率</entry></row>
+						<row><entry><command>am display-density</command></entry><entry>查看/修改屏幕密度</entry></row>
+						<row><entry><command>am to-uri</command></entry><entry>将 Intent 转为 URI 字符串</entry></row>
+						<row><entry><command>am to-intent-uri</command></entry><entry>将 Intent 转为 intent: URI</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>Intent 参数选项</title>
+			<para><command>am start</command>、<command>am broadcast</command>、<command>am startservice</command> 均支持以下 Intent 参数：</para>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>选项</entry><entry>说明</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><command>-a &lt;action&gt;</command></entry><entry>Intent Action，如 <literal>android.intent.action.VIEW</literal></entry></row>
+						<row><entry><command>-d &lt;uri&gt;</command></entry><entry>Intent Data URI，如 <literal>https://example.com</literal></entry></row>
+						<row><entry><command>-t &lt;type&gt;</command></entry><entry>MIME 类型，如 <literal>image/*</literal>、<literal>text/plain</literal></entry></row>
+						<row><entry><command>-c &lt;category&gt;</command></entry><entry>Intent Category，可多次使用</entry></row>
+						<row><entry><command>-n &lt;component&gt;</command></entry><entry>显式组件名，格式 <literal>包名/Activity类名</literal></entry></row>
+						<row><entry><command>-f &lt;flags&gt;</command></entry><entry>Intent Flags（十六进制），如 <literal>0x10000000</literal>（NEW_TASK）</entry></row>
+						<row><entry><command>-e|--es &lt;key&gt; &lt;value&gt;</command></entry><entry>String 类型 Extra</entry></row>
+						<row><entry><command>--ei &lt;key&gt; &lt;value&gt;</command></entry><entry>int 类型 Extra</entry></row>
+						<row><entry><command>--el &lt;key&gt; &lt;value&gt;</command></entry><entry>long 类型 Extra</entry></row>
+						<row><entry><command>--ef &lt;key&gt; &lt;value&gt;</command></entry><entry>float 类型 Extra</entry></row>
+						<row><entry><command>--ez &lt;key&gt; &lt;value&gt;</command></entry><entry>boolean 类型 Extra（true/false）</entry></row>
+						<row><entry><command>--eia &lt;key&gt; &lt;v1,v2,...&gt;</command></entry><entry>int 数组 Extra</entry></row>
+						<row><entry><command>--esa &lt;key&gt; &lt;v1,v2,...&gt;</command></entry><entry>String 数组 Extra</entry></row>
+						<row><entry><command>--eu &lt;key&gt; &lt;uri&gt;</command></entry><entry>URI 类型 Extra</entry></row>
+						<row><entry><command>--ecn &lt;key&gt; &lt;component&gt;</command></entry><entry>ComponentName 类型 Extra</entry></row>
+						<row><entry><command>--grant-read-uri-permission</command></entry><entry>授予 URI 读取权限</entry></row>
+						<row><entry><command>--grant-write-uri-permission</command></entry><entry>授予 URI 写入权限</entry></row>
+						<row><entry><command>--include-stopped-packages</command></entry><entry>包含已停止的应用（广播）</entry></row>
+						<row><entry><command>--receiver-registered-only</command></entry><entry>仅发送给动态注册的 Receiver</entry></row>
+						<row><entry><command>--receiver-foreground</command></entry><entry>以前台优先级发送广播</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>am start 启动 Activity</title>
+			<screen>
+			<![CDATA[
+# 通过组件名启动（最常用）
+adb shell am start -n com.tencent.mm/.ui.LauncherUI
+
+# 通过 Action 启动（隐式 Intent）
+adb shell am start -a android.intent.action.VIEW -d "https://www.netkiller.cn"
+
+# 启动拨号界面
+adb shell am start -a android.intent.action.DIAL -d tel:10086
+
+# 直接拨打电话
+adb shell am start -a android.intent.action.CALL -d tel:10086
+
+# 打开图片查看器
+adb shell am start -a android.intent.action.VIEW -d "file:///sdcard/test.jpg" -t "image/*"
+
+# 发送短信界面
+adb shell am start -a android.intent.action.SENDTO -d "sms:10086" --es sms_body "hello"
+
+# 打开设置页面
+adb shell am start -a android.settings.SETTINGS
+adb shell am start -a android.settings.WIFI_SETTINGS
+adb shell am start -a android.settings.BLUETOOTH_SETTINGS
+adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d "package:com.tencent.mm"
+
+# 带 Extra 参数启动
+adb shell am start -n com.example.app/.MainActivity --es key "value" --ei id 123
+
+# 以 NEW_TASK 标志启动（从非 Activity 上下文）
+adb shell am start -f 0x10000000 -n com.example.app/.MainActivity
+
+# 启动最近任务
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
+			]]>
+			</screen>
+			<para>常用 Intent Flags：</para>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>Flag 值</entry><entry>常量名</entry><entry>说明</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>0x10000000</literal></entry><entry>FLAG_ACTIVITY_NEW_TASK</entry><entry>在新任务栈中启动</entry></row>
+						<row><entry><literal>0x20000000</literal></entry><entry>FLAG_ACTIVITY_SINGLE_TOP</entry><entry>栈顶复用，不创建新实例</entry></row>
+						<row><entry><literal>0x04000000</literal></entry><entry>FLAG_ACTIVITY_CLEAR_TOP</entry><entry>清除该 Activity 之上的所有 Activity</entry></row>
+						<row><entry><literal>0x00800000</literal></entry><entry>FLAG_ACTIVITY_CLEAR_TASK</entry><entry>清空整个任务栈（配合 NEW_TASK）</entry></row>
+						<row><entry><literal>0x00020000</literal></entry><entry>FLAG_ACTIVITY_REORDER_TO_FRONT</entry><entry>将已存在的 Activity 移到栈顶</entry></row>
+						<row><entry><literal>0x00010000</literal></entry><entry>FLAG_ACTIVITY_NO_ANIMATION</entry><entry>无切换动画</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>am broadcast 发送广播</title>
+			<screen>
+			<![CDATA[
+# 发送自定义广播
+adb shell am broadcast -a com.example.MY_ACTION
+
+# 发送给指定包名
+adb shell am broadcast -a com.example.MY_ACTION -p com.example.app
+
+# 带 Extra 数据
+adb shell am broadcast -a com.example.MY_ACTION --es msg "hello" --ei count 5
+
+# 发送系统广播（模拟网络变化）
+adb shell am broadcast -a android.net.conn.CONNECTIVITY_CHANGE
+
+# 发送开机完成广播
+adb shell am broadcast -a android.intent.action.BOOT_COMPLETED
+
+# 发送应用安装广播
+adb shell am broadcast -a android.intent.action.PACKAGE_ADDED -d "package:com.example.app"
+
+# 以前台优先级发送（不被延迟）
+adb shell am broadcast -a com.example.MY_ACTION --receiver-foreground
+
+# 包含已停止的应用
+adb shell am broadcast -a com.example.MY_ACTION --include-stopped-packages
+			]]>
+			</screen>
+		</section>
+		<section>
+			<title>am force-stop / kill 停止应用</title>
+			<screen>
+			<![CDATA[
+# 强制停止应用（等同于设置→应用→强行停止）
+adb shell am force-stop com.tencent.mm
+
+# 杀死后台进程（保留前台，应用可自动重启）
+adb shell am kill com.tencent.mm
+
+# 杀死所有后台进程
+adb shell am kill-all
+			]]>
+			</screen>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>命令</entry><entry>区别</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>force-stop</literal></entry><entry>彻底停止：杀死所有进程、清除任务栈、移除通知。应用不会自动重启</entry></row>
+						<row><entry><literal>kill</literal></entry><entry>温和停止：仅杀死后台进程，前台 Activity 不受影响。系统可能重新调度</entry></row>
+						<row><entry><literal>kill-all</literal></entry><entry>杀死所有后台进程，释放内存</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>am instrument 运行测试</title>
+			<screen>
+			<![CDATA[
+# 运行全部 Instrumentation 测试
+adb shell am instrument -w com.example.app.test/androidx.test.runner.AndroidJUnitRunner
+
+# 运行指定测试类
+adb shell am instrument -w -e class com.example.app.TestLogin com.example.app.test/androidx.test.runner.AndroidJUnitRunner
+
+# 运行指定测试方法
+adb shell am instrument -w -e class com.example.app.TestLogin#testSuccess com.example.app.test/androidx.test.runner.AndroidJUnitRunner
+
+# 传递自定义参数
+adb shell am instrument -w -e key value com.example.app.test/androidx.test.runner.AndroidJUnitRunner
+
+# 不等待完成（后台运行）
+adb shell am instrument com.example.app.test/androidx.test.runner.AndroidJUnitRunner
+			]]>
+			</screen>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>选项</entry><entry>说明</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>-w</literal></entry><entry>等待测试完成并输出结果</entry></row>
+						<row><entry><literal>-r</literal></entry><entry>输出原始结果（不格式化）</entry></row>
+						<row><entry><literal>-e &lt;key&gt; &lt;value&gt;</literal></entry><entry>传递参数给 Instrumentation</entry></row>
+						<row><entry><literal>-p &lt;file&gt;</literal></entry><entry>将性能数据写入文件</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<section>
+			<title>am 调试与诊断</title>
+			<screen>
+			<![CDATA[
+# 监控 Activity 启动/崩溃/ANR（实时输出）
+adb shell am monitor
+
+# 设置待调试应用（应用启动时暂停等待调试器连接）
+adb shell am set-debug-app -w com.example.app
+
+# 设置待调试应用并持久化（重启后仍生效）
+adb shell am set-debug-app -w --persistent com.example.app
+
+# 清除调试应用设置
+adb shell am clear-debug-app
+
+# 导出堆内存快照（用于分析内存泄漏）
+adb shell am dumpheap com.example.app /data/local/tmp/heap.hprof
+
+# 模拟 ANR（系统无响应）
+adb shell am hang
+
+# 模拟应用崩溃
+adb shell am crash com.example.app
+
+# 查看当前 Activity 栈
+adb shell am stack list
+
+# 查看当前任务列表
+adb shell am task list
+			]]>
+			</screen>
+		</section>
+		<section>
+			<title>am 屏幕设置</title>
+			<screen>
+			<![CDATA[
+# 查看当前屏幕分辨率
+adb shell am display-size
+
+# 修改屏幕分辨率（测试适配）
+adb shell am display-size 1080x2340
+
+# 恢复默认分辨率
+adb shell am display-size reset
+
+# 查看当前屏幕密度
+adb shell am display-density
+
+# 修改屏幕密度（测试不同 dpi）
+adb shell am display-density 480
+
+# 恢复默认密度
+adb shell am display-density reset
+			]]>
+			</screen>
+			<tip>
+				<para>修改分辨率/密度后无需重启即可生效，适合快速测试 App 在不同屏幕上的适配情况。测试完记得用 <command>reset</command> 恢复。</para>
+			</tip>
+		</section>
+		<section>
+			<title>am 常用系统 Action</title>
+			<informaltable>
+				<tgroup cols="2">
+					<thead>
+						<row><entry>Action</entry><entry>说明</entry></row>
+					</thead>
+					<tbody>
+						<row><entry><literal>android.intent.action.VIEW</literal></entry><entry>查看内容（网页、图片、文件）</entry></row>
+						<row><entry><literal>android.intent.action.EDIT</literal></entry><entry>编辑内容</entry></row>
+						<row><entry><literal>android.intent.action.SEND</literal></entry><entry>分享数据</entry></row>
+						<row><entry><literal>android.intent.action.DIAL</literal></entry><entry>打开拨号盘</entry></row>
+						<row><entry><literal>android.intent.action.CALL</literal></entry><entry>直接拨打电话</entry></row>
+						<row><entry><literal>android.intent.action.SENDTO</literal></entry><entry>发送短信/邮件</entry></row>
+						<row><entry><literal>android.settings.SETTINGS</literal></entry><entry>系统设置主页</entry></row>
+						<row><entry><literal>android.settings.WIFI_SETTINGS</literal></entry><entry>WiFi 设置</entry></row>
+						<row><entry><literal>android.settings.BLUETOOTH_SETTINGS</literal></entry><entry>蓝牙设置</entry></row>
+						<row><entry><literal>android.settings.LOCATION_SOURCE_SETTINGS</literal></entry><entry>GPS/定位设置</entry></row>
+						<row><entry><literal>android.settings.APPLICATION_DETAILS_SETTINGS</literal></entry><entry>应用详情页（配合 -d package:xxx）</entry></row>
+						<row><entry><literal>android.settings.DEVICE_INFO_SETTINGS</literal></entry><entry>关于手机</entry></row>
+						<row><entry><literal>android.settings.DISPLAY_SETTINGS</literal></entry><entry>显示设置</entry></row>
+						<row><entry><literal>android.settings.SOUND_SETTINGS</literal></entry><entry>声音设置</entry></row>
+						<row><entry><literal>android.media.action.IMAGE_CAPTURE</literal></entry><entry>打开相机拍照</entry></row>
+						<row><entry><literal>android.media.action.VIDEO_CAPTURE</literal></entry><entry>打开相机录像</entry></row>
+						<row><entry><literal>android.intent.action.MUSIC_PLAYER</literal></entry><entry>打开音乐播放器</entry></row>
+					</tbody>
+				</tgroup>
+			</informaltable>
+		</section>
+		<para>操作演示</para>
+		<screen>
+		<![CDATA[
+# 启动指定界面
+adb shell am start -n cn.aigcsst.petsocial/.MainActivity
+
+# 强制停止整个应用
+adb shell am force-stop cn.aigcsst.petsocial		
+		]]>
+		</screen>
+		<para>苹果电脑例子</para>
+		<screen>
+		<![CDATA[
+~/Library/Android/sdk/platform-tools/adb -s GTW3023052000920 shell am force-stop cn.netkiller.petsocial		
+		]]>
+		</screen>
+	</section>
 </section>
